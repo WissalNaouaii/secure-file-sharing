@@ -30,3 +30,6 @@ pki/certs/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Secrets locaux de la version sécurisée (clé maître, clé de session, passphrase de l'AC, clé TLS)
+instance/

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Comparer{% endblock %}
+{% block content %}
+<h1>Comparer un fichier local</h1>
+<p>Référence : <strong>{{ file.original_name }}</strong></p>
+<p>SHA-256 de référence : <code>{{ file.sha256_hash }}</code></p>
+
+<form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="file">Fichier sur votre ordinateur</label>
+    <input id="file" type="file" name="file" required>
+    <p class="hint">Le fichier n'est pas stocké : son empreinte SHA-256 est calculée puis comparée en temps constant à la référence signée.</p>
+    <button type="submit">Comparer</button>
+</form>
+
+{% if result %}
+    {% if result.same and result.ref_ok %}
+    <div class="banner ok">Fichier identique à la référence, et la référence est signée par son propriétaire.</div>
+    {% elif not result.ref_ok %}
+    <div class="banner bad">La référence de la plateforme n'est plus authentique (signature invalide).</div>
+    {% else %}
+    <div class="banner bad">Fichier différent de la référence : il a été modifié.</div>
+    {% endif %}
+    <p>SHA-256 du fichier local : <code>{{ result.local_hash }}</code></p>
+{% endif %}
+<p><a href="{{ url_for('main.dashboard') }}">Retour</a></p>
+{% endblock %}

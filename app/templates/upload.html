@@ -3,8 +3,11 @@
 {% block content %}
 <h1>Déposer un fichier</h1>
 <form method="post" enctype="multipart/form-data">
-    <label>Fichier</label>
-    <input type="file" name="file" required>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="file">Fichier</label>
+    <input id="file" type="file" name="file" required accept=".pdf,.txt,.png,.jpg,.jpeg,.docx,.xlsx">
+    <p class="hint">Formats acceptés : PDF, TXT, PNG, JPG, DOCX, XLSX. Taille maximale : 10 Mo.
+       Le fichier est chiffré (AES-256-GCM) et signé avec votre clé avant d'être stocké.</p>
     <button type="submit">Déposer</button>
 </form>
 {% endblock %}

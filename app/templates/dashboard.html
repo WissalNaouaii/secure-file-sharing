@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Mes fichiers{% endblock %}
 {% block content %}
 <h1>Mes fichiers</h1>
 <p><a href="{{ url_for('main.upload') }}">+ Déposer un fichier</a></p>
@@ -7,17 +7,22 @@
 <h2>Fichiers que je possède</h2>
 {% if owned %}
 <table>
-    <thead><tr><th>Nom</th><th>Déposé le</th><th>Actions</th></tr></thead>
+    <thead><tr><th>Nom</th><th>Taille</th><th>Partagé avec</th><th>Actions</th></tr></thead>
     <tbody>
     {% for f in owned %}
         <tr>
-            {# VULN V12 : nom de fichier affiché sans échappement (XSS stocké) #}
-            <td>{{ f.original_name|safe }}</td>
-            <td>{{ f.created_at }}</td>
+            <td>{{ f.original_name }}</td>
+            <td>{{ (f.size / 1024)|round(1) }} Ko</td>
+            <td>{{ f.share_count }} personne(s)</td>
             <td>
                 <a href="{{ url_for('main.download', file_id=f.id) }}">Télécharger</a> |
                 <a href="{{ url_for('main.verify', file_id=f.id) }}">Vérifier</a> |
-                <a href="{{ url_for('main.share', file_id=f.id) }}">Partager</a>
+                <a href="{{ url_for('main.compare', file_id=f.id) }}">Comparer</a> |
+                <a href="{{ url_for('main.share', file_id=f.id) }}">Partager</a> |
+                <form class="inline" method="post" action="{{ url_for('main.delete', file_id=f.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="linkbtn danger" type="submit">Supprimer</button>
+                </form>
             </td>
         </tr>
     {% endfor %}
@@ -34,11 +39,12 @@
     <tbody>
     {% for f in shared %}
         <tr>
-            <td>{{ f.original_name|safe }}</td>
+            <td>{{ f.original_name }}</td>
             <td>{{ f.owner_email }}</td>
             <td>
                 <a href="{{ url_for('main.download', file_id=f.id) }}">Télécharger</a> |
-                <a href="{{ url_for('main.verify', file_id=f.id) }}">Vérifier</a>
+                <a href="{{ url_for('main.verify', file_id=f.id) }}">Vérifier</a> |
+                <a href="{{ url_for('main.compare', file_id=f.id) }}">Comparer</a>
             </td>
         </tr>
     {% endfor %}

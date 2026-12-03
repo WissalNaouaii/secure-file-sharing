@@ -1,11 +1,36 @@
 {% extends "base.html" %}
 {% block title %}Partager{% endblock %}
 {% block content %}
-<h1>Partager le fichier #{{ file_id }}</h1>
+<h1>Partager « {{ file.original_name }} »</h1>
 <form method="post">
-    <label>Email du destinataire</label>
-    <input type="email" name="recipient_email" required>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="recipient_email">Email du destinataire (compte existant)</label>
+    <input id="recipient_email" type="email" name="recipient_email" maxlength="254" required>
+    <p class="hint">La clé du fichier est réenveloppée pour ce destinataire (ECDH → HKDF → AES-GCM) après vérification de son certificat.</p>
     <button type="submit">Partager</button>
 </form>
+
+<h2>Partages actifs</h2>
+{% if shares %}
+<table>
+    <thead><tr><th>Destinataire</th><th>Depuis</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for s in shares %}
+        <tr>
+            <td>{{ s.email }}</td>
+            <td>{{ s.granted_at }}</td>
+            <td>
+                <form class="inline" method="post" action="{{ url_for('main.revoke', share_id=s.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="linkbtn danger" type="submit">Révoquer</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Ce fichier n'est partagé avec personne.</p>
+{% endif %}
 <p><a href="{{ url_for('main.dashboard') }}">Retour</a></p>
 {% endblock %}

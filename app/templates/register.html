@@ -3,10 +3,12 @@
 {% block content %}
 <h1>Inscription</h1>
 <form method="post">
-    <label>Email</label>
-    <input type="email" name="email" required>
-    <label>Mot de passe</label>
-    <input type="password" name="password" required>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" maxlength="254" required autocomplete="username">
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" name="password" minlength="12" maxlength="64" required autocomplete="new-password">
+    <p class="hint">12 à 64 caractères, avec au moins une majuscule, une minuscule, un chiffre et un symbole.</p>
     <button type="submit">Créer le compte</button>
 </form>
 <p>Déjà un compte ? <a href="{{ url_for('main.login') }}">Se connecter</a></p>

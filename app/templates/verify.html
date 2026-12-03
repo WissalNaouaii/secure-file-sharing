@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Vérification{% endblock %}
 {% block content %}
-<h1>Vérification du fichier #{{ file.id }}</h1>
+<h1>Vérification</h1>
 <p><strong>{{ file.original_name }}</strong></p>
 
 {% if all_ok %}
-<p style="color:green"><strong>Intégrité vérifiée, signature valide.</strong></p>
+<div class="banner ok">Intégrité vérifiée, signature valide.</div>
 {% else %}
-<p style="color:red"><strong>Échec de vérification : le fichier n'est pas délivré.</strong></p>
+<div class="banner bad">Échec de vérification : le fichier n'est pas délivré. L'incident est journalisé.</div>
 {% endif %}
 
 <table>
@@ -16,7 +16,7 @@
     {% for c in checks %}
         <tr>
             <td>{{ c.label }}</td>
-            <td style="color:{{ 'green' if c.ok else 'red' }}">{{ 'OK' if c.ok else 'ÉCHEC' }}</td>
+            <td class="{{ 'ok' if c.ok else 'bad' }}">{{ 'OK' if c.ok else 'ÉCHEC' }}</td>
             <td>{{ c.detail }}</td>
         </tr>
     {% endfor %}
@@ -39,6 +39,7 @@
 
 <p>
     {% if all_ok %}<a href="{{ url_for('main.download', file_id=file.id) }}">Télécharger</a> | {% endif %}
+    <a href="{{ url_for('main.compare', file_id=file.id) }}">Comparer un fichier local</a> |
     <a href="{{ url_for('main.dashboard') }}">Retour</a>
 </p>
 {% endblock %}

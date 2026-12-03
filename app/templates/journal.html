@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Journal{% endblock %}
+{% block content %}
+<h1>Mon journal d'audit</h1>
+{% if intact %}
+<div class="banner ok">Chaîne du journal intacte : aucune ligne modifiée ni supprimée.</div>
+{% else %}
+<div class="banner bad">Chaîne du journal rompue à la ligne {{ broken_at }} : le journal a été falsifié.</div>
+{% endif %}
+<table>
+    <thead><tr><th>Date (UTC)</th><th>Action</th><th>Résultat</th><th>Cible</th><th>IP</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+        <tr><td>{{ r.timestamp }}</td><td>{{ r.action }}</td><td>{{ r.result }}</td>
+            <td>{% if r.target %}<code>{{ r.target[:13] }}</code>{% endif %}</td><td>{{ r.ip }}</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
