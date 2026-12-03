@@ -1,0 +1,115 @@
+{
+  "cible": "https://127.0.0.1:5443",
+  "version": "secure",
+  "date": "2026-12-03 11:59",
+  "resultats": [
+    {
+      "id": "A01",
+      "attaque": "Injection SQL : connexion en tant qu'Alice sans son mot de passe",
+      "owasp": "A03 Injection",
+      "faille": "V2",
+      "resultat": "BLOQUÉE",
+      "methode": "POST /login, email = ' UNION SELECT id, email, '<haché bcrypt choisi>', public_key_pem, private_key_pem, certificate_pem, created_at FROM users WHERE email='alice.41f996@example.com' -- ",
+      "preuve": "HTTP 401, session obtenue : aucune"
+    },
+    {
+      "id": "A02",
+      "attaque": "Injection SQL : fuite du message d'erreur de la base",
+      "owasp": "A05 Mauvaise configuration",
+      "faille": "V7",
+      "resultat": "BLOQUÉE",
+      "methode": "POST /login, email = '",
+      "preuve": "HTTP 401, message : Email ou mot de passe incorrect."
+    },
+    {
+      "id": "A03",
+      "attaque": "XSS stocké : script dans le nom d'un fichier déposé",
+      "owasp": "A03 Injection",
+      "faille": "V12",
+      "resultat": "BLOQUÉE",
+      "methode": "Dépôt d'un PDF nommé <img src=x onerror=alert(document.domain)>.pdf, puis affichage du tableau de bord",
+      "preuve": "dépôt : Fichier refusé : caractères non autorisés dans le nom. ; nom non rendu en HTML ; CSP : default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    },
+    {
+      "id": "A04",
+      "attaque": "CSRF : partage forcé du contrat d'Alice vers Eve",
+      "owasp": "A01 Contrôle d'accès",
+      "faille": "V3",
+      "resultat": "BLOQUÉE",
+      "methode": "POST /share/e7d2028b-7a80-4593-8039-bb252b51451a avec le cookie d'Alice, sans jeton, Origin evil.example",
+      "preuve": "HTTP 400 ; contrat visible par Eve : non"
+    },
+    {
+      "id": "A05",
+      "attaque": "IDOR : lecture du fichier privé d'un autre utilisateur",
+      "owasp": "A01 Contrôle d'accès",
+      "faille": "V8",
+      "resultat": "BLOQUÉE",
+      "methode": "Eve : GET /download/f87581d7-090c-412c-ba81-4e7580c0a001 (fichier jamais partagé avec elle)",
+      "preuve": "HTTP 403, 1128 octets, début : b'<!doctyp'"
+    },
+    {
+      "id": "A06",
+      "attaque": "IDOR : auto-partage d'un fichier d'autrui",
+      "owasp": "A01 Contrôle d'accès",
+      "faille": "V8",
+      "resultat": "BLOQUÉE",
+      "methode": "Eve : POST /share/f87581d7-090c-412c-ba81-4e7580c0a001 avec son propre email",
+      "preuve": "HTTP 403 ; facture visible par Eve : non"
+    },
+    {
+      "id": "A07",
+      "attaque": "Session : cookie sans Secure / HttpOnly / SameSite",
+      "owasp": "A07 Authentification",
+      "faille": "V4",
+      "resultat": "BLOQUÉE",
+      "methode": "Lecture de l'en-tête Set-Cookie après connexion de Bob",
+      "preuve": "Secure, HttpOnly et SameSite présents ; Set-Cookie : ss_session=eyJfcGVybWFuZW50Ijp0cnVlLCJjc3JmIjoiWkNQR0RRcHhJN…"
+    },
+    {
+      "id": "A08",
+      "attaque": "Session : cookie copié encore valide après déconnexion",
+      "owasp": "A07 Authentification",
+      "faille": "V4",
+      "resultat": "BLOQUÉE",
+      "methode": "Copie du cookie de Bob, déconnexion de Bob, réutilisation du cookie",
+      "preuve": "session après déconnexion : refusée (retour à la connexion)"
+    },
+    {
+      "id": "A09",
+      "attaque": "Téléversement malveillant (5 cas)",
+      "owasp": "A04 Conception non sécurisée",
+      "faille": "V11",
+      "resultat": "BLOQUÉE",
+      "methode": "Dépôt de : script PHP, double extension .pdf.exe, type falsifié (HTML nommé .pdf), chemin avec ../, fichier de 11 Mo",
+      "preuve": "0/5 acceptés"
+    },
+    {
+      "id": "A10",
+      "attaque": "Énumération des comptes par message d'erreur",
+      "owasp": "A07 Authentification",
+      "faille": "V7",
+      "resultat": "BLOQUÉE",
+      "methode": "Connexion avec un email inconnu, puis avec l'email de Bob et un faux mot de passe",
+      "preuve": "email inconnu : « Email ou mot de passe incorrect. » ; mauvais mot de passe : « Email ou mot de passe incorrect. »"
+    },
+    {
+      "id": "A11",
+      "attaque": "Force brute : connexion après 6 essais ratés",
+      "owasp": "A07 Authentification",
+      "faille": "V6",
+      "resultat": "BLOQUÉE",
+      "methode": "6 mots de passe faux puis le bon, sur le même compte",
+      "preuve": "connexion finale : refusée ; message : Trop d'échecs : compte temporairement bloqué. Réessayez dans 15 minutes."
+    },
+    {
+      "id": "A12",
+      "attaque": "Injection SQL empilée : mot de passe d'Alice remplacé",
+      "owasp": "A03 Injection",
+      "faille": "V1",
+      "resultat": "BLOQUÉE",
+      "methode": "POST /register, email = x41f996@evil.example', 'x'); UPDATE users SET password_hash='<haché bcrypt choisi>' WHERE email='alice.41f996@example.com'; -- ",
+      "preuve": "inscription : HTTP 400 ; connexion d'Alice avec le mot de passe de l'attaquant : refusée"
+    }
+  ]
+}

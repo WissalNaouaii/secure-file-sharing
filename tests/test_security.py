@@ -88,7 +88,8 @@ def test_signature_valide_et_invalide():
     assert signature.verify_signature(k.public_key(), sig, h)
     assert not signature.verify_signature(k.public_key(), sig, hashing.sha256_bytes(b"autre"))
     assert not signature.verify_signature(signature.generate_keypair().public_key(), sig, h)
-    assert not signature.verify_signature(k.public_key(), sig[:-1] + b"\x00", h)
+    # un bit du dernier octet inversé (remplacer par 0x00 échouait si l'octet valait déjà 0x00)
+    assert not signature.verify_signature(k.public_key(), sig[:-1] + bytes([sig[-1] ^ 1]), h)
 
 
 # -------------------------------------------------------------- Certificats --

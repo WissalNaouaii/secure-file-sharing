@@ -1,0 +1,115 @@
+{
+  "cible": "http://127.0.0.1:5000",
+  "version": "vulnerable",
+  "date": "2026-12-03 11:59",
+  "resultats": [
+    {
+      "id": "A01",
+      "attaque": "Injection SQL : connexion en tant qu'Alice sans son mot de passe",
+      "owasp": "A03 Injection",
+      "faille": "V2",
+      "resultat": "RÉUSSIE",
+      "methode": "POST /login, email = ' UNION SELECT id, email, '<haché bcrypt choisi>', public_key_pem, private_key_pem, certificate_pem, created_at FROM users WHERE email='alice.fc6591@example.com' -- ",
+      "preuve": "HTTP 200, session obtenue : alice.fc6591@example.com"
+    },
+    {
+      "id": "A02",
+      "attaque": "Injection SQL : fuite du message d'erreur de la base",
+      "owasp": "A05 Mauvaise configuration",
+      "faille": "V7",
+      "resultat": "RÉUSSIE",
+      "methode": "POST /login, email = '",
+      "preuve": "Erreur SQL : unrecognized token: \"'''\""
+    },
+    {
+      "id": "A03",
+      "attaque": "XSS stocké : script dans le nom d'un fichier déposé",
+      "owasp": "A03 Injection",
+      "faille": "V12",
+      "resultat": "RÉUSSIE",
+      "methode": "Dépôt d'un PDF nommé <img src=x onerror=alert(document.domain)>.pdf, puis affichage du tableau de bord",
+      "preuve": "balise <img onerror> rendue telle quelle dans /dashboard ; CSP : absente"
+    },
+    {
+      "id": "A04",
+      "attaque": "CSRF : partage forcé du contrat d'Alice vers Eve",
+      "owasp": "A01 Contrôle d'accès",
+      "faille": "V3",
+      "resultat": "RÉUSSIE",
+      "methode": "POST /share/3 avec le cookie d'Alice, sans jeton, Origin evil.example",
+      "preuve": "HTTP 200 ; contrat visible par Eve : oui"
+    },
+    {
+      "id": "A05",
+      "attaque": "IDOR : lecture du fichier privé d'un autre utilisateur",
+      "owasp": "A01 Contrôle d'accès",
+      "faille": "V8",
+      "resultat": "RÉUSSIE",
+      "methode": "Eve : GET /download/4 (fichier jamais partagé avec elle)",
+      "preuve": "HTTP 200, 53 octets, début : b'%PDF-1.4'"
+    },
+    {
+      "id": "A06",
+      "attaque": "IDOR : auto-partage d'un fichier d'autrui",
+      "owasp": "A01 Contrôle d'accès",
+      "faille": "V8",
+      "resultat": "RÉUSSIE",
+      "methode": "Eve : POST /share/4 avec son propre email",
+      "preuve": "HTTP 200 ; facture visible par Eve : oui"
+    },
+    {
+      "id": "A07",
+      "attaque": "Session : cookie sans Secure / HttpOnly / SameSite",
+      "owasp": "A07 Authentification",
+      "faille": "V4",
+      "resultat": "RÉUSSIE",
+      "methode": "Lecture de l'en-tête Set-Cookie après connexion de Bob",
+      "preuve": "attributs absents : Secure, SameSite ; Set-Cookie : session=eyJ1c2VyX2VtYWlsIjoiYm9iLmZjNjU5MUBleGFtcGxlLmNvbSIs…"
+    },
+    {
+      "id": "A08",
+      "attaque": "Session : cookie copié encore valide après déconnexion",
+      "owasp": "A07 Authentification",
+      "faille": "V4",
+      "resultat": "RÉUSSIE",
+      "methode": "Copie du cookie de Bob, déconnexion de Bob, réutilisation du cookie",
+      "preuve": "session après déconnexion : bob.fc6591@example.com"
+    },
+    {
+      "id": "A09",
+      "attaque": "Téléversement malveillant (5 cas)",
+      "owasp": "A04 Conception non sécurisée",
+      "faille": "V11",
+      "resultat": "RÉUSSIE",
+      "methode": "Dépôt de : script PHP, double extension .pdf.exe, type falsifié (HTML nommé .pdf), chemin avec ../, fichier de 11 Mo",
+      "preuve": "5/5 acceptés (script PHP, double extension .pdf.exe, type falsifié (HTML nommé .pdf), chemin avec ../, fichier de 11 Mo)"
+    },
+    {
+      "id": "A10",
+      "attaque": "Énumération des comptes par message d'erreur",
+      "owasp": "A07 Authentification",
+      "faille": "V7",
+      "resultat": "RÉUSSIE",
+      "methode": "Connexion avec un email inconnu, puis avec l'email de Bob et un faux mot de passe",
+      "preuve": "email inconnu : « Aucun compte avec cet email. » ; mauvais mot de passe : « Mot de passe incorrect. »"
+    },
+    {
+      "id": "A11",
+      "attaque": "Force brute : connexion après 6 essais ratés",
+      "owasp": "A07 Authentification",
+      "faille": "V6",
+      "resultat": "RÉUSSIE",
+      "methode": "6 mots de passe faux puis le bon, sur le même compte",
+      "preuve": "connexion finale : acceptée ; message : aucun message, tableau de bord affiché"
+    },
+    {
+      "id": "A12",
+      "attaque": "Injection SQL empilée : mot de passe d'Alice remplacé",
+      "owasp": "A03 Injection",
+      "faille": "V1",
+      "resultat": "RÉUSSIE",
+      "methode": "POST /register, email = xfc6591@evil.example', 'x'); UPDATE users SET password_hash='<haché bcrypt choisi>' WHERE email='alice.fc6591@example.com'; -- ",
+      "preuve": "inscription : HTTP 200 ; connexion d'Alice avec le mot de passe de l'attaquant : acceptée"
+    }
+  ]
+}
